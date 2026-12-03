@@ -1,5 +1,5 @@
-const CACHE = "gimcana-nadal-v1";
-const FITXERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "gimcana-nadal-v2";
+const FITXERS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./privacitat.html"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FITXERS)));
   self.skipWaiting();
