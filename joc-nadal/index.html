@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Gran Gimcana de Nadal</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gimcana Nadal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --verd:#0f3d2e; --verd2:#16573f; --vermell:#c8102e; --or:#f5c542; --crema:#fff8ea; --text:#fdfaf3;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #1d6b4d 0%, var(--verd) 55%, #082519 100%);
+    color:var(--text); min-height:100vh; overflow-x:hidden;
+  }
+  #neu{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:20px 20px 40px}
+  h1{font-size:clamp(2rem,5vw,3.6rem);text-align:center;margin:.3em 0 .1em;color:var(--or);text-shadow:0 3px 0 #7a1020}
+  .sub{text-align:center;opacity:.85;margin:0 0 1.5em;font-size:1.15rem}
+  .panell{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.15);border-radius:22px;padding:24px;backdrop-filter:blur(4px)}
+  .oculta{display:none!important}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-weight:700}
+  .btn{background:var(--vermell);color:#fff;font-size:1.3rem;padding:14px 26px;box-shadow:0 5px 0 #7a0a1c;transition:transform .1s}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a0a1c}
+  .btn.or{background:var(--or);color:#4a2c00;box-shadow:0 5px 0 #a07a10}
+  .btn.verd{background:#2e9e5b;box-shadow:0 5px 0 #1a6b3a}
+  .btn.gris{background:#5b6b64;box-shadow:0 5px 0 #34403b}
+  .btn.petit{font-size:1rem;padding:9px 16px}
+  .fila{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center}
+  label{font-size:1.1rem}
+  input[type=text]{font-family:inherit;font-size:1.15rem;padding:10px 12px;border-radius:10px;border:2px solid #ffffff44;background:#ffffffee;color:#222;width:100%}
+  select{font-family:inherit;font-size:1.1rem;padding:8px;border-radius:10px}
+
+  /* Configuració */
+  .equips-config{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+  .equip-config{display:flex;gap:8px;align-items:center}
+  .equip-config .emo{font-size:2rem;background:#ffffff22;border-radius:12px;padding:4px 8px;cursor:pointer;user-select:none}
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:12px 0 20px}
+  .cats label{background:#ffffff14;padding:10px 12px;border-radius:12px;display:flex;gap:8px;align-items:center;cursor:pointer}
+  .cats input{width:20px;height:20px}
+  h2{color:var(--or);margin:.2em 0 .5em}
+
+  /* Marcador */
+  .marcador{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+  .eq{background:#ffffff14;border:3px solid transparent;border-radius:16px;padding:10px 18px;text-align:center;min-width:140px;transition:all .3s}
+  .eq.actiu{border-color:var(--or);background:#f5c54226;transform:scale(1.06)}
+  .eq .nom{font-size:1.1rem}
+  .eq .pts{font-size:2.2rem;font-weight:800;color:var(--or)}
+  .eq .pts.pop{animation:pop .5s}
+  @keyframes pop{50%{transform:scale(1.5)}}
+  .info-ronda{text-align:center;opacity:.8;margin-bottom:10px}
+
+  /* Torn */
+  .torn-titol{text-align:center;font-size:clamp(1.6rem,4vw,2.6rem);margin:.2em 0 .6em}
+  .ruleta{font-size:clamp(4rem,12vw,8rem);text-align:center;min-height:1.3em;line-height:1.3}
+  .ruleta-nom{text-align:center;font-size:1.6rem;font-weight:700;min-height:1.5em;color:var(--or)}
+
+  /* Carta */
+  .carta{background:var(--crema);color:#2b1d12;border-radius:24px;padding:28px;box-shadow:0 12px 30px #0006;position:relative;animation:entra .4s ease-out}
+  @keyframes entra{from{transform:rotateY(80deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+  .carta .cap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:3px dashed #c8102e55;padding-bottom:12px;margin-bottom:16px}
+  .carta .cat{font-size:1.6rem;font-weight:800;color:var(--vermell)}
+  .carta .val{background:var(--verd);color:var(--or);border-radius:999px;padding:6px 14px;font-weight:800}
+  .carta .instr{font-size:1.15rem;margin:0 0 14px;color:#5a4636}
+  .carta .contingut{font-size:clamp(1.5rem,3.6vw,2.4rem);font-weight:800;text-align:center;margin:14px 0}
+  .secret{background:#2b1d12;color:#fff;border-radius:16px;padding:22px;text-align:center;font-size:clamp(1.6rem,4vw,2.6rem);font-weight:800;margin:10px 0}
+  .secret.tapat{color:transparent;text-shadow:0 0 22px #fff8;user-select:none}
+  .prohibides{font-size:1.1rem;margin-top:10px;color:#ffb3b3;font-weight:600}
+  .secret.tapat .prohibides{color:transparent}
+  .opcions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:10px}
+  .opcio{background:#fff;border:3px solid #2b1d1222;color:#2b1d12;font-size:1.3rem;padding:16px;text-align:left;border-radius:14px}
+  .opcio .ll{display:inline-block;width:1.7em;height:1.7em;line-height:1.7em;text-align:center;background:var(--verd);color:#fff;border-radius:50%;margin-right:8px}
+  .opcio.be{background:#c9f2d6;border-color:#2e9e5b}
+  .opcio.malament{background:#ffd3d3;border-color:#c8102e}
+  .rellotge{font-size:clamp(3rem,9vw,5.5rem);font-weight:800;text-align:center;color:var(--verd);font-variant-numeric:tabular-nums}
+  .rellotge.urgent{color:var(--vermell);animation:batec 1s infinite}
+  @keyframes batec{50%{transform:scale(1.08)}}
+  .accions{margin-top:18px}
+  .resultat{text-align:center;font-size:1.6rem;font-weight:800;margin-top:14px}
+
+  /* Final */
+  .podi{display:flex;flex-direction:column;gap:10px;max-width:520px;margin:20px auto}
+  .podi div{background:#ffffff14;border-radius:14px;padding:12px 18px;display:flex;justify-content:space-between;font-size:1.4rem}
+  .podi div:first-child{background:#f5c54240;border:3px solid var(--or);font-size:1.8rem}
+  .barra-sup{display:flex;justify-content:flex-end;gap:8px}
+  .nota{font-size:.95rem;opacity:.75;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<canvas id="neu"></canvas>
+<div class="app">
+  <div class="barra-sup">
+    <button class="btn or petit oculta" id="btnInstal">📲 Instal·la l'app</button>
+    <button class="btn gris petit" id="btnSo" title="So">🔔 So: sí</button>
+    <button class="btn gris petit" id="btnPantalla">⛶ Pantalla completa</button>
+  </div>
+  <h1>🎄 La Gran Gimcana de Nadal 🎁</h1>
+  <p class="sub">Proves, preguntes, mímica i molt de riure per a tota la família</p>
+
+  <!-- CONFIGURACIÓ -->
+  <section id="pConfig" class="panell">
+    <h2>1. Equips</h2>
+    <div class="fila" style="justify-content:flex-start">
+      <label>Nombre d'equips:
+        <select id="numEquips"><option>2</option><option>3</option><option>4</option></select>
+      </label>
+      <label>Torns per equip:
+        <select id="numTorns"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option><option>10</option></select>
+      </label>
+    </div>
+    <div class="equips-config" id="equipsConfig"></div>
+    <p class="nota" style="text-align:left">Toca l'emoji per canviar-lo.</p>
+
+    <h2>2. Tipus de proves</h2>
+    <div class="cats" id="catsConfig"></div>
+
+    <div class="fila"><button class="btn or" id="btnComencar">Comencem! ✨</button></div>
+  </section>
+
+  <!-- JOC -->
+  <section id="pJoc" class="oculta">
+    <div class="info-ronda" id="infoRonda"></div>
+    <div class="marcador" id="marcador"></div>
+
+    <div id="zonaTorn" class="panell">
+      <div class="torn-titol" id="tornTitol"></div>
+      <div class="ruleta" id="ruleta">🎁</div>
+      <div class="ruleta-nom" id="ruletaNom"></div>
+      <div class="fila accions"><button class="btn" id="btnRoda">🎲 Roda la sort!</button></div>
+    </div>
+
+    <div id="zonaCarta" class="oculta"></div>
+
+    <div class="fila" style="margin-top:22px">
+      <button class="btn gris petit" id="btnAcabar">🏁 Acabar la partida ara</button>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section id="pFinal" class="panell oculta" style="text-align:center">
+    <div style="font-size:5rem">🏆</div>
+    <h2 id="guanyador" style="font-size:2.4rem"></h2>
+    <div class="podi" id="podi"></div>
+    <div class="fila"><button class="btn or" id="btnTornar">🔁 Tornar a jugar</button></div>
+  </section>
+</div>
+
+<script>
+/* ================== CONTINGUT ================== */
+const CATEGORIES = {
+  pregunta: {nom:"Pregunta nadalenca", icona:"❓", punts:1,
+    instr:"Tot l'equip pot pensar-hi. Digueu la resposta en veu alta i toqueu-la a la pantalla."},
+  mimica: {nom:"Mímica", icona:"🎭", punts:2, temps:60, secret:true,
+    instr:"Un membre de l'equip mira la paraula d'amagat i la representa sense parlar ni fer sorolls."},
+  dibuix: {nom:"Dibuixa-ho!", icona:"✏️", punts:2, temps:60, secret:true,
+    instr:"Un membre de l'equip dibuixa la paraula en un paper. Prohibit escriure lletres o números!"},
+  descriu: {nom:"Descriu sense dir...", icona:"🗣️", punts:2, temps:60, secret:true,
+    instr:"Un membre de l'equip descriu la paraula sense dir-la i sense dir cap de les paraules prohibides."},
+  canta: {nom:"Taral·lareja!", icona:"🎵", punts:2, temps:45, secret:true,
+    instr:"Un membre de l'equip taral·lareja la cançó (només «na-na-na», sense lletra!) i l'equip l'ha d'endevinar."},
+  prova: {nom:"Prova de destresa", icona:"🤸", punts:2, temps:60,
+    instr:"Tothom pot mirar! L'altre equip fa d'àrbitre."},
+  rapid: {nom:"Contrarellotge", icona:"⏱️", punts:1, temps:30,
+    instr:"Tot l'equip junt: digueu-ne 5 abans que s'acabi el temps!"},
+  sorpresa: {nom:"Sorpresa del Tió", icona:"🪵", punts:0,
+    instr:"El Tió ha decidit..."}
+};
+
+const PREGUNTES = [
+  {q:"Com es diu el ren que té el nas vermell?", o:["Rudolf","Bambi","Rufus","Rocky"], c:0},
+  {q:"Què porten els Reis d'Orient al nen Jesús?", o:["Or, encens i mirra","Torrons i neules","Joguines","Pa, vi i formatge"], c:0},
+  {q:"Com es diuen els tres Reis d'Orient?", o:["Melcior, Gaspar i Baltasar","Pere, Pau i Joan","Gaspar, Lluc i Martí","Melcior, Jordi i Baltasar"], c:0},
+  {q:"Quina figura del pessebre català fa les seves necessitats?", o:["El caganer","El pastor","L'àngel","La bugadera"], c:0},
+  {q:"Quin dia és Sant Esteve?", o:["26 de desembre","24 de desembre","28 de desembre","1 de gener"], c:0},
+  {q:"Què es menja tradicionalment per Sant Esteve a Catalunya?", o:["Canelons","Paella","Pizza","Truita de patates"], c:0},
+  {q:"Quin plat típic català es menja el dia de Nadal?", o:["Escudella i carn d'olla","Gaspatxo","Fideuà","Calçots"], c:0},
+  {q:"Quantes campanades sonen a mitjanit de Cap d'Any?", o:["12","10","24","7"], c:0},
+  {q:"Què es menja amb les campanades de Cap d'Any?", o:["12 grans de raïm","12 olives","12 cacauets","12 neules"], c:0},
+  {q:"Què porten els Reis als nens que s'han portat malament?", o:["Carbó","Mitjons","Llibres","Res de res"], c:0},
+  {q:"Quin dolç de Nadal es fa sobretot amb ametlla i mel?", o:["Torró","Panellet","Croissant","Ensaïmada"], c:0},
+  {q:"Com es diu el pastís en forma de corona que es menja per Reis?", o:["Tortell","Coca","Brownie","Bunyol"], c:0},
+  {q:"Què s'amaga dins del tortell de Reis?", o:["Una figureta i una fava","Una moneda d'or","Un caramel","Una clau"], c:0},
+  {q:"A qui li toca la fava del tortell, què ha de fer?", o:["Pagar el tortell","Ser el rei del dia","Rentar els plats","Cantar una nadala"], c:0},
+  {q:"Com es diu la missa de mitjanit de la Nit de Nadal?", o:["Missa del Gall","Missa de l'Estrella","Missa dels Reis","Missa de la Lluna"], c:0},
+  {q:"En quina pel·lícula un nen es queda sol a casa per Nadal i atura uns lladres?", o:["Sol a casa","Elf","Polar Express","Frozen"], c:0},
+  {q:"Com es diu el personatge verd que odia el Nadal?", o:["El Grinch","Shrek","Yoda","Hulk"], c:0},
+  {q:"A la pel·lícula Frozen, com es diu el ninot de neu?", o:["Olaf","Sven","Kristoff","Hans"], c:0},
+  {q:"Quins animals escalfen el nen Jesús al pessebre?", o:["El bou i la mula","El gat i el gos","La vaca i el porc","El cavall i l'ovella"], c:0},
+  {q:"On viu el Pare Noel, segons la tradició?", o:["Al Pol Nord","A Mallorca","A la Lluna","Al Pol Sud"], c:0},
+  {q:"Quin dia és el dia de Reis?", o:["6 de gener","1 de gener","25 de desembre","31 de desembre"], c:0},
+  {q:"Com es diu la planta de fulles vermelles típica de Nadal?", o:["Flor de Pasqua","Rosella","Gira-sol","Margarida"], c:0},
+  {q:"Què pengem a l'esquena de la gent el dia dels Sants Innocents?", o:["Una llufa","Un mitjó","Una estrella","Un rètol de Nadal"], c:0},
+  {q:"Quin dia són els Sants Innocents?", o:["28 de desembre","1 d'abril","6 de gener","31 de desembre"], c:0},
+  {q:"Què va guiar els Reis fins a Betlem?", o:["Una estrella","Un GPS","Un mapa","Un pastor"], c:0},
+  {q:"A quina ciutat va néixer Jesús, segons la tradició?", o:["Betlem","Roma","Jerusalem","Natzaret"], c:0},
+  {q:"Quants nassos té l'Home dels Nassos el 31 de desembre?", o:["Un","Cap","365","Dotze"], c:0},
+  {q:"De quin color és normalment el vestit del Pare Noel?", o:["Vermell i blanc","Verd i groc","Blau i blanc","Negre i or"], c:0},
+  {q:"Què fem amb un bastó per tal que el Tió ens porti regals?", o:["Li piquem i cantem","El pintem","El cremem","El ballem"], c:0},
+  {q:"Què s'acostuma a posar sobre el Tió perquè no passi fred?", o:["Una manta","Un barret de palla","Un abric","Paper d'alumini"], c:0},
+  {q:"Quants Reis Mags hi ha?", o:["3","2","4","5"], c:0},
+  {q:"Amb quin vehicle va el Pare Noel?", o:["Un trineu","Un cotxe","Un helicòpter","Una bicicleta"], c:0},
+  {q:"Quina és la pasta típica que va dins la sopa de Nadal?", o:["Galets","Espaguetis","Macarrons","Fideus de colors"], c:0},
+  {q:"Sant Nicolau, que va inspirar el Pare Noel, era bisbe d'una ciutat de l'actual...", o:["Turquia","Finlàndia","Canadà","Noruega"], c:0}
+];
+
+const MIMICA = ["Fer cagar el Tió","Obrir un regal que no t'agrada","Menjar els raïms de Cap d'Any","Un ren volant","Un ninot de neu que es fon","Guarnir l'arbre de Nadal","El Pare Noel encallat a la xemeneia","Patinar sobre gel","Una batalla de boles de neu","Embolicar un regal","Un camell dels Reis","Esquiar","Menjar torró dur","Fer una foto de família","Un àngel del pessebre","Trencar una figura del pessebre","Penjar una llufa a algú","Treure les llums de Nadal embolicades"];
+
+const DIBUIX = ["Arbre de Nadal","Tió","Estrella","Ninot de neu","Ren","Campana","Regal","Caganer","Trineu","Mitjó de Nadal","Bastó de caramel","Àngel","Gorro del Pare Noel","Corona de Reis","Camell","Xemeneia","Bola de l'arbre","Tortell de Reis"];
+
+const DESCRIU = [
+  {p:"Tió", x:["tronc","cagar","regals"]},
+  {p:"Pessebre", x:["figures","Jesús","molsa"]},
+  {p:"Torró", x:["dolç","ametlla","Nadal"]},
+  {p:"Raïm", x:["campanades","dotze","fruita"]},
+  {p:"Pare Noel", x:["barba","vermell","regals"]},
+  {p:"Ninot de neu", x:["fred","pastanaga","blanc"]},
+  {p:"Escudella", x:["sopa","galets","carn"]},
+  {p:"Reis d'Orient", x:["camells","tres","gener"]},
+  {p:"Neu", x:["blanca","freda","flocs"]},
+  {p:"Xemeneia", x:["foc","fum","casa"]},
+  {p:"Tortell", x:["Reis","fava","pastís"]},
+  {p:"Canelons", x:["Sant Esteve","pasta","beixamel"]},
+  {p:"Trineu", x:["neu","rens","lliscar"]},
+  {p:"Llufa", x:["Innocents","esquena","broma"]},
+  {p:"Campanades", x:["rellotge","dotze","Cap d'Any"]},
+  {p:"Caganer", x:["pessebre","figura","culet"]},
+  {p:"Carbó", x:["negre","Reis","dolent"]},
+  {p:"Regal", x:["paper","obrir","sorpresa"]}
+];
+
+const CANCONS = ["El Noi de la Mare","Fum, fum, fum","El desembre congelat","Santa Nit (Noche de paz)","Jingle Bells","Campana sobre campana","Ara ve Nadal","Les dotze van tocant","Caga tió","All I Want for Christmas Is You","Let It Go (Frozen)","Rudolf, el ren del nas vermell","Feliz Navidad","El cant dels ocells","Els pastorets (cançó)"];
+
+const PROVES = [
+  "Camineu d'una punta a l'altra de la sala amb un llibre (o un plat de plàstic) sobre el cap. Si cau, torneu a començar!",
+  "Un membre de l'equip ha d'aguantar 30 segons sobre una cama amb els ulls tancats.",
+  "Poseu-vos una galeta al front i porteu-la fins a la boca sense fer servir les mans.",
+  "Convertiu un membre de l'equip en un ninot de neu embolicant-lo amb paper de vàter.",
+  "Passeu-vos una mandarina de barbeta a barbeta per tot l'equip sense que caigui.",
+  "Feu una torre amb 10 gots (o objectes) en menys d'un minut sense que caigui.",
+  "Llenceu 3 mitjons enrotllats dins d'una cistella o galleda a 3 passes de distància. N'heu de ficar almenys 2.",
+  "Feu riure algú de l'altre equip sense tocar-lo. Si riu, punt per vosaltres!",
+  "Feu 10 «salts de ren» (salts amb les mans al cap fent de banyes) sense parar i cantant una nadala.",
+  "Moveu una boleta de paper d'un costat a l'altre de la taula bufant amb una palleta.",
+  "Feu una cadena humana i passeu un caramel d'una punta a l'altra només amb els colzes.",
+  "Un membre de l'equip fa de Pare Noel: ha de dir «Ho, ho, ho!» amb 5 veus diferents i l'equip ha de riure."
+];
+
+const RAPID = ["5 figures del pessebre","5 dolços de Nadal","5 coses de color vermell","5 pel·lícules de Nadal","5 coses que pot cagar el Tió","5 coses que es poden fer amb neu","5 regals que t'agradaria rebre","5 coses que trobes en una taula de Nadal","5 cançons o nadales","5 coses que porten els Reis o el Pare Noel","5 coses que fan fred","5 adorns de l'arbre de Nadal","5 animals que viuen on fa molt fred","5 paraules que rimin amb «Nadal»"];
+
+const SORPRESES = [
+  {t:"El Tió us ha cagat un regal ben gros!", d:"+2 punts per al vostre equip.", tipus:"suma", v:2},
+  {t:"Els Reis us porten carbó…", d:"-1 punt. Però si tot l'equip canta una nadala ara mateix, el recupereu!", tipus:"carbo"},
+  {t:"Lladres de torró!", d:"Robeu 1 punt a l'equip que va primer (si sou vosaltres, guanyeu 1 punt).", tipus:"roba"},
+  {t:"Duel de ninots de neu!", d:"Trieu un rival. Un membre de cada equip: qui aguanti més estona immòbil com un ninot de neu (sense riure!) guanya 2 punts.", tipus:"duel", v:2},
+  {t:"Nadala per a tothom!", d:"Tots els equips canten junts una nadala. Tots els equips guanyen 1 punt!", tipus:"tots", v:1},
+  {t:"Duel de contrarellotge!", d:"Trieu un rival. El primer equip que digui 3 noms de rens o 3 dolços de Nadal guanya 2 punts.", tipus:"duel", v:2}
+];
+
+const EMOJIS = ["🎅","🦌","⛄","🌟","🎄","🍪","🔔","🎁","🐧","🧦","🕯️","🪵","👑","🍬","❄️","🐫"];
+const NOMS_DEF = ["Els Rens Rapidíssims","Els Ninots de Neu","Les Estrelles Brillants","Els Tions Feliços"];
+const COLORS_DEF = [0,2,3,9];
+
+/* ================== ESTAT ================== */
+let estat = null;
+let so = true;
+let rellotgeId = null;
+const $ = id => document.getElementById(id);
+
+function barreja(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function desa(){ try{ localStorage.setItem("gimcanaNadal", JSON.stringify(estat)); }catch(e){} }
+
+/* ================== CONFIGURACIÓ ================== */
+function pintaConfigEquips(){
+  const n = +$("numEquips").value;
+  const cont = $("equipsConfig");
+  const actuals = [...cont.querySelectorAll(".equip-config")].map(d=>({nom:d.querySelector("input").value, emo:d.querySelector(".emo").textContent}));
+  cont.innerHTML = "";
+  for(let i=0;i<n;i++){
+    const d = document.createElement("div");
+    d.className = "equip-config";
+    const emo = actuals[i]?.emo || EMOJIS[COLORS_DEF[i]];
+    const nom = actuals[i]?.nom || NOMS_DEF[i];
+    d.innerHTML = `<span class="emo" title="Canvia l'emoji">${emo}</span><input type="text" maxlength="30">`;
+    d.querySelector("input").value = nom;
+    d.querySelector(".emo").onclick = e => {
+      const k = (EMOJIS.indexOf(e.target.textContent)+1) % EMOJIS.length;
+      e.target.textContent = EMOJIS[k];
+    };
+    cont.appendChild(d);
+  }
+}
+
+function pintaConfigCats(){
+  const cont = $("catsConfig");
+  cont.innerHTML = "";
+  for(const [k,c] of Object.entries(CATEGORIES)){
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="checkbox" value="${k}" checked> ${c.icona} ${c.nom}`;
+    cont.appendChild(l);
+  }
+}
+
+function comenca(){
+  const equips = [...document.querySelectorAll(".equip-config")].map((d,i)=>({
+    nom: d.querySelector("input").value.trim() || NOMS_DEF[i],
+    emo: d.querySelector(".emo").textContent, punts:0
+  }));
+  const cats = [...document.querySelectorAll("#catsConfig input:checked")].map(i=>i.value);
+  if(cats.length===0){ alert("Tria almenys un tipus de prova!"); return; }
+  estat = {
+    equips, cats, torn:0, tornsPerEquip:+$("numTorns").value,
+    piles:{}, carta:null
+  };
+  mostra("pJoc");
+  nouTorn();
+}
+
+/* ================== PILES DE CARTES ================== */
+function fontDe(cat){
+  return {pregunta:PREGUNTES, mimica:MIMICA, dibuix:DIBUIX, descriu:DESCRIU, canta:CANCONS, prova:PROVES, rapid:RAPID, sorpresa:SORPRESES}[cat];
+}
+function treuCarta(cat){
+  if(!estat.piles[cat] || estat.piles[cat].length===0){
+    estat.piles[cat] = barreja(fontDe(cat).map((_,i)=>i));
+  }
+  return estat.piles[cat].pop();
+}
+function triaCategoria(){
+  // la sorpresa surt menys sovint
+  const pes = estat.cats.flatMap(c => c==="sorpresa" ? [c] : [c,c,c]);
+  return pes[Math.floor(Math.random()*pes.length)];
+}
+
+/* ================== PANTALLES ================== */
+function mostra(id){
+  ["pConfig","pJoc","pFinal"].forEach(p=>$(p).classList.toggle("oculta", p!==id));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function equipActual(){ return estat.torn % estat.equips.length; }
+
+function pintaMarcador(destaca){
+  const m = $("marcador"); m.innerHTML = "";
+  estat.equips.forEach((e,i)=>{
+    const d = document.createElement("div");
+    d.className = "eq" + (i===equipActual() ? " actiu":"");
+    d.innerHTML = `<div class="nom">${e.emo} ${esc(e.nom)}</div><div class="pts${destaca&&destaca.includes(i)?" pop":""}">${e.punts}</div>`;
+    m.appendChild(d);
+  });
+  const total = estat.tornsPerEquip * estat.equips.length;
+  const ronda = Math.floor(estat.torn / estat.equips.length) + 1;
+  $("infoRonda").textContent = `Ronda ${Math.min(ronda, estat.tornsPerEquip)} de ${estat.tornsPerEquip} · Torn ${Math.min(estat.torn+1,total)} de ${total}`;
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function nouTorn(){
+  aturaRellotge();
+  if(estat.torn >= estat.tornsPerEquip * estat.equips.length){ final(); return; }
+  estat.carta = null; desa();
+  pintaMarcador();
+  const e = estat.equips[equipActual()];
+  $("tornTitol").innerHTML = `Torn de <b style="color:var(--or)">${e.emo} ${esc(e.nom)}</b>`;
+  $("ruleta").textContent = "🎁"; $("ruletaNom").textContent = "";
+  $("zonaTorn").classList.remove("oculta");
+  $("zonaCarta").classList.add("oculta");
+  $("btnRoda").disabled = false;
+}
+
+function roda(){
+  $("btnRoda").disabled = true;
+  const final = triaCategoria();
+  const icones = estat.cats.map(c=>CATEGORIES[c]);
+  let n = 0; const passos = 18;
+  const pas = () => {
+    const c = n < passos ? icones[n % icones.length] : CATEGORIES[final];
+    $("ruleta").textContent = c.icona;
+    $("ruletaNom").textContent = c.nom;
+    beep(500 + (n%4)*80, 0.04);
+    n++;
+    if(n <= passos) setTimeout(pas, 60 + n*12);
+    else { beep(880,.15); setTimeout(()=>mostraCarta(final), 700); }
+  };
+  pas();
+}
+
+/* ================== CARTES ================== */
+function mostraCarta(cat){
+  const idx = treuCarta(cat);
+  estat.carta = {cat, idx}; desa();
+  const C = CATEGORIES[cat];
+  const z = $("zonaCarta");
+  $("zonaTorn").classList.add("oculta");
+  z.classList.remove("oculta");
+
+  let cos = "";
+  const cap = `<div class="cap"><span class="cat">${C.icona} ${C.nom}</span>${C.punts?`<span class="val">${C.punts} punt${C.punts>1?"s":""}</span>`:""}</div>
+               <p class="instr">${C.instr}</p>`;
+
+  if(cat==="pregunta"){
+    const p = PREGUNTES[idx];
+    const ordre = barreja(p.o.map((_,i)=>i));
+    cos = `<div class="contingut">${esc(p.q)}</div>
+      <div class="opcions">${ordre.map((oi,k)=>`<button class="opcio" data-i="${oi}"><span class="ll">${"ABCD"[k]}</span>${esc(p.o[oi])}</button>`).join("")}</div>
+      <div class="resultat" id="resultat"></div>
+      <div class="fila accions oculta" id="seguent"><button class="btn or" onclick="passaTorn()">Següent torn ➜</button></div>`;
+  }
+  else if(C.secret){
+    let paraula, prohib = "";
+    if(cat==="mimica") paraula = MIMICA[idx];
+    if(cat==="dibuix") paraula = DIBUIX[idx];
+    if(cat==="canta") paraula = CANCONS[idx];
+    if(cat==="descriu"){ paraula = DESCRIU[idx].p; prohib = `<div class="prohibides">🚫 Prohibit dir: ${DESCRIU[idx].x.map(esc).join(" · ")}</div>`; }
+    cos = `<p style="text-align:center;font-weight:700;margin:0">🙈 La resta de l'equip, gireu-vos o tanqueu els ulls!</p>
+      <div class="secret tapat" id="secret">${esc(paraula)}${prohib}</div>
+      <div class="fila"><button class="btn gris petit" id="btnVeure">👀 Mostra (només qui actua)</button></div>
+      ${blocRellotge(C.temps)}`;
+  }
+  else if(cat==="prova"){
+    cos = `<div class="contingut" style="font-size:clamp(1.3rem,3vw,1.9rem)">${esc(PROVES[idx])}</div>${blocRellotge(C.temps)}`;
+  }
+  else if(cat==="rapid"){
+    cos = `<div class="contingut">Digueu ${esc(RAPID[idx])}!</div>${blocRellotge(C.temps)}`;
+  }
+  else if(cat==="sorpresa"){
+    const s = SORPRESES[idx];
+    cos = `<div class="contingut">${esc(s.t)}</div><p style="text-align:center;font-size:1.3rem">${esc(s.d)}</p>${blocSorpresa(s)}`;
+  }
+
+  z.innerHTML = `<div class="carta">${cap}${cos}</div>`;
+
+  if(cat==="pregunta"){
+    z.querySelectorAll(".opcio").forEach(b=>b.onclick=()=>respon(b, PREGUNTES[idx]));
+  }
+  if(C.secret){
+    $("btnVeure").onclick = () => {
+      const s = $("secret"); const tapat = s.classList.toggle("tapat");
+      $("btnVeure").textContent = tapat ? "👀 Mostra (només qui actua)" : "🙈 Amaga";
+    };
+  }
+  if(C.temps){ configuraRellotge(C.temps, C.punts); }
+  if(cat==="sorpresa") configuraSorpresa(SORPRESES[idx]);
+}
+
+function blocRellotge(t){
+  return `<div class="rellotge" id="rellotge">${fmt(t)}</div>
+    <div class="fila" id="ctrlTemps">
+      <button class="btn verd" id="btnInici">▶️ Comença el temps</button>
+      <button class="btn gris petit" id="btnMes">+15 s (pels petits)</button>
+    </div>
+    <div class="fila accions">
+      <button class="btn verd" id="btnBe">✅ Aconseguit!</button>
+      <button class="btn" id="btnMal">❌ No ho hem aconseguit</button>
+    </div>
+    <div class="resultat" id="resultat"></div>
+    <div class="fila accions oculta" id="seguent"><button class="btn or" onclick="passaTorn()">Següent torn ➜</button></div>`;
+}
+
+function fmt(s){ const m=Math.floor(s/60), r=s%60; return `${m}:${String(r).padStart(2,"0")}`; }
+
+function configuraRellotge(t, punts){
+  let restant = t;
+  const r = $("rellotge");
+  const pinta = () => { r.textContent = fmt(restant); r.classList.toggle("urgent", restant<=10 && restant>0); };
+  $("btnInici").onclick = () => {
+    if(rellotgeId){ aturaRellotge(); $("btnInici").textContent="▶️ Continua"; return; }
+    $("btnInici").textContent = "⏸️ Pausa";
+    const s = $("secret"); if(s && !s.classList.contains("tapat")){ s.classList.add("tapat"); $("btnVeure").textContent="👀 Mostra (només qui actua)"; }
+    rellotgeId = setInterval(()=>{
+      restant--; pinta();
+      if(restant<=5 && restant>0) beep(700,.08);
+      if(restant<=0){ aturaRellotge(); r.textContent="⏰ Temps!"; beep(300,.6); $("btnInici").disabled=true; }
+    },1000);
+  };
+  $("btnMes").onclick = () => { restant += 15; pinta(); };
+  $("btnBe").onclick = () => tanca(true, punts);
+  $("btnMal").onclick = () => tanca(false, punts);
+}
+
+function aturaRellotge(){ if(rellotgeId){ clearInterval(rellotgeId); rellotgeId=null; } }
+
+function tanca(be, punts){
+  aturaRellotge();
+  const i = equipActual();
+  document.querySelectorAll("#ctrlTemps button, #btnBe, #btnMal").forEach(b=>b.disabled=true);
+  const s = $("secret"); if(s) s.classList.remove("tapat");
+  if(be){ estat.equips[i].punts += punts; $("resultat").innerHTML = `🎉 Molt bé! +${punts} punt${punts>1?"s":""}`; festa(); }
+  else { $("resultat").innerHTML = "😅 Llàstima! Una altra vegada serà."; beep(220,.3); }
+  $("seguent").classList.remove("oculta");
+  pintaMarcador(be?[i]:null); desa();
+}
+
+function respon(b, p){
+  const i = equipActual();
+  const correcta = +b.dataset.i === p.c;
+  document.querySelectorAll(".opcio").forEach(x=>{
+    x.disabled = true;
+    if(+x.dataset.i === p.c) x.classList.add("be");
+  });
+  if(correcta){ estat.equips[i].punts += CATEGORIES.pregunta.punts; $("resultat").innerHTML = "🎉 Correcte! +1 punt"; festa(); }
+  else { b.classList.add("malament"); $("resultat").innerHTML = `😅 No! Era: <b>${esc(p.o[p.c])}</b>`; beep(220,.3); }
+  $("seguent").classList.remove("oculta");
+  pintaMarcador(correcta?[i]:null); desa();
+}
+
+/* ================== SORPRESES ================== */
+function blocSorpresa(s){
+  if(s.tipus==="duel"){
+    return `<p style="text-align:center;font-weight:700">Qui ha guanyat el duel?</p>
+      <div class="fila" id="botonsDuel">${estat.equips.map((e,i)=>`<button class="btn verd petit" data-i="${i}">${e.emo} ${esc(e.nom)}</button>`).join("")}</div>
+      <div class="resultat" id="resultat"></div>
+      <div class="fila accions oculta" id="seguent"><button class="btn or" onclick="passaTorn()">Següent torn ➜</button></div>`;
+  }
+  if(s.tipus==="carbo"){
+    return `<div class="fila accions"><button class="btn verd" id="btnCanta">🎶 Hem cantat! (recuperem el punt)</button><button class="btn" id="btnNoCanta">🙊 No cantem</button></div>
+      <div class="resultat" id="resultat"></div>
+      <div class="fila accions oculta" id="seguent"><button class="btn or" onclick="passaTorn()">Següent torn ➜</button></div>`;
+  }
+  return `<div class="fila accions"><button class="btn or" id="btnAplica">✨ Endavant!</button></div>
+    <div class="resultat" id="resultat"></div>
+    <div class="fila accions oculta" id="seguent"><button class="btn or" onclick="passaTorn()">Següent torn ➜</button></div>`;
+}
+
+function configuraSorpresa(s){
+  const i = equipActual();
+  const acaba = (txt, canviats) => {
+    $("resultat").innerHTML = txt;
+    $("seguent").classList.remove("oculta");
+    pintaMarcador(canviats); desa();
+  };
+  if(s.tipus==="duel"){
+    document.querySelectorAll("#botonsDuel button").forEach(b=>b.onclick=()=>{
+      const g = +b.dataset.i; estat.equips[g].punts += s.v;
+      document.querySelectorAll("#botonsDuel button").forEach(x=>x.disabled=true);
+      festa(); acaba(`🏅 +${s.v} punts per a ${estat.equips[g].emo} ${esc(estat.equips[g].nom)}!`, [g]);
+    });
+  } else if(s.tipus==="carbo"){
+    const fi = canta => {
+      $("btnCanta").disabled = $("btnNoCanta").disabled = true;
+      if(canta){ festa(); acaba("🎶 Quina veu! El carbó s'ha convertit en torró. Us quedeu igual.", null); }
+      else { estat.equips[i].punts = Math.max(0, estat.equips[i].punts-1); beep(220,.3); acaba("⚫ -1 punt de carbó!", [i]); }
+    };
+    $("btnCanta").onclick = () => fi(true);
+    $("btnNoCanta").onclick = () => fi(false);
+  } else {
+    $("btnAplica").onclick = () => {
+      $("btnAplica").disabled = true;
+      if(s.tipus==="suma"){ estat.equips[i].punts += s.v; festa(); acaba(`🎁 +${s.v} punts!`, [i]); }
+      else if(s.tipus==="tots"){ estat.equips.forEach(e=>e.punts+=s.v); festa(); acaba("🎶 Tothom +1 punt!", estat.equips.map((_,k)=>k)); }
+      else if(s.tipus==="roba"){
+        const max = Math.max(...estat.equips.map(e=>e.punts));
+        const lider = estat.equips.findIndex(e=>e.punts===max);
+        if(lider===i || max===0){ estat.equips[i].punts += 1; festa(); acaba("😎 +1 punt!", [i]); }
+        else { estat.equips[lider].punts -= 1; estat.equips[i].punts += 1; festa();
+          acaba(`🦹 Heu robat 1 punt a ${estat.equips[lider].emo} ${esc(estat.equips[lider].nom)}!`, [i,lider]); }
+      }
+    };
+  }
+}
+
+/* ================== TORN / FINAL ================== */
+function passaTorn(){ estat.torn++; nouTorn(); }
+
+function final(){
+  aturaRellotge();
+  const ord = estat.equips.map((e,i)=>({...e,i})).sort((a,b)=>b.punts-a.punts);
+  const max = ord[0].punts;
+  const guanyadors = ord.filter(e=>e.punts===max);
+  $("guanyador").innerHTML = guanyadors.length>1
+    ? `Empat! Guanyen ${guanyadors.map(e=>`${e.emo} ${esc(e.nom)}`).join(" i ")}`
+    : `Guanya ${ord[0].emo} ${esc(ord[0].nom)}!`;
+  const medalles = ["🥇","🥈","🥉","🎄"];
+  $("podi").innerHTML = ord.map((e,k)=>`<div><span>${medalles[k]} ${e.emo} ${esc(e.nom)}</span><b>${e.punts}</b></div>`).join("");
+  mostra("pFinal");
+  localStorage.removeItem("gimcanaNadal");
+  for(let k=0;k<4;k++) setTimeout(festa, k*500);
+  [523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.25),k*180));
+}
+
+/* ================== SO I EFECTES ================== */
+let actx = null;
+function beep(f, d){
+  if(!so) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(.15, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  }catch(e){}
+}
+
+/* Neu */
+const cv = $("neu"), cx = cv.getContext("2d");
+let flocs = [], festaPart = [];
+function mida(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener("resize", mida); mida();
+for(let i=0;i<90;i++) flocs.push({x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:1+Math.random()*3, v:.3+Math.random()*1, o:Math.random()*6});
+function festa(){
+  [660,880,1100].forEach((f,k)=>setTimeout(()=>beep(f,.12),k*90));
+  const cols = ["#f5c542","#c8102e","#2e9e5b","#ffffff","#7fd3ff"];
+  for(let i=0;i<120;i++) festaPart.push({x:innerWidth/2, y:innerHeight/2.5, vx:(Math.random()-.5)*14, vy:-Math.random()*13-3, c:cols[i%cols.length], v:90});
+}
+function anima(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  cx.fillStyle = "rgba(255,255,255,.8)";
+  for(const f of flocs){
+    f.y += f.v; f.o += .01; f.x += Math.sin(f.o)*.4;
+    if(f.y > cv.height){ f.y = -5; f.x = Math.random()*cv.width; }
+    cx.beginPath(); cx.arc(f.x,f.y,f.r,0,Math.PI*2); cx.fill();
+  }
+  festaPart = festaPart.filter(p=>p.v>0);
+  for(const p of festaPart){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.35; p.v--;
+    cx.fillStyle = p.c; cx.fillRect(p.x,p.y,7,7);
+  }
+  requestAnimationFrame(anima);
+}
+anima();
+
+/* ================== INICI ================== */
+$("numEquips").onchange = pintaConfigEquips;
+$("btnComencar").onclick = comenca;
+$("btnRoda").onclick = roda;
+$("btnAcabar").onclick = () => { if(confirm("Segur que voleu acabar la partida ara?")) final(); };
+$("btnTornar").onclick = () => { estat=null; mostra("pConfig"); };
+$("btnSo").onclick = () => { so=!so; $("btnSo").textContent = so ? "🔔 So: sí" : "🔕 So: no"; };
+$("btnPantalla").onclick = () => {
+  if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.();
+};
+pintaConfigEquips();
+pintaConfigCats();
+
+// App instal·lable i sense connexió
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+let avisInstal = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); avisInstal = e; $("btnInstal").classList.remove("oculta"); });
+$("btnInstal").onclick = async () => {
+  if(!avisInstal) return;
+  avisInstal.prompt(); await avisInstal.userChoice; avisInstal = null; $("btnInstal").classList.add("oculta");
+};
+addEventListener("appinstalled", () => $("btnInstal").classList.add("oculta"));
+
+// Recupera partida a mitges
+try{
+  const g = JSON.parse(localStorage.getItem("gimcanaNadal"));
+  if(g && g.equips && confirm("Hi ha una partida a mitges. La voleu continuar?")){
+    estat = g; mostra("pJoc"); nouTorn();
+  }
+}catch(e){}
+</script>
+</body>
+</html>
